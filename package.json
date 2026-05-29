@@ -1,0 +1,23 @@
+{
+  "name": "recetario-inteligente-backend",
+  "version": "1.0.0",
+  "description": "Servidor Full-Stack para el Recetario Inteligente con bases de datos SQLite y Supabase",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pg": "^8.11.5",
+    "pg-hstore": "^2.3.4",
+    "sequelize": "^6.37.3",
+    "sqlite3": "^5.1.7"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "francepa96-jpg",
+  "license": "MIT"
+}

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recetario Inteligente - Generador de Recetas según tus Ingredientes</title>
+  <meta name="description" content="Encuentra recetas basadas en los ingredientes que tienes en casa. Calcula calorías, tiempos y nivel de implicación activa vs pasiva.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-section">
+        <span class="logo-icon">🍳</span>
+        <div>
+          <h1 id="app-title">Recetario Inteligente</h1>
+          <p class="tagline">¿Qué cocinamos hoy con lo que tienes?</p>
+        </div>
+      </div>
+      
+      <!-- Theme Switcher -->
+      <button id="theme-toggle" class="theme-toggle-btn" aria-label="Cambiar tema" title="Cambiar modo claro/oscuro">
+        <span class="toggle-icon-light">☀️</span>
+        <span class="toggle-icon-dark">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="app-main">
+    <div class="dashboard-layout">
+      
+      <!-- Left Panel: Inputs and Filters -->
+      <aside class="sidebar-panel">
+        
+        <!-- Ingredients Section -->
+        <section class="card-panel" id="ingredients-section">
+          <h2><span class="panel-icon">🛒</span> Tus Ingredientes</h2>
+          <p class="panel-desc">Escribe los ingredientes de los que dispones:</p>
+          
+          <!-- Ingredient Input Container -->
+          <div class="input-autocomplete-wrapper">
+            <div class="input-row">
+              <input type="text" id="ingredient-input" placeholder="Ej. patata, pollo, tomate..." autocomplete="off" aria-label="Ingrediente a añadir">
+              <button id="add-ingredient-btn" class="btn-primary" type="button">Añadir</button>
+            </div>
+            <div id="autocomplete-list" class="autocomplete-dropdown hidden"></div>
+          </div>
+
+          <!-- Active Ingredients Tag Chips -->
+          <div id="ingredients-chips-container" class="chips-container">
+            <p class="empty-chips-msg">No has añadido ningún ingrediente aún.</p>
+          </div>
+
+          <!-- Quick Suggestions -->
+          <div class="quick-suggestions-box">
+            <span>Sugerencias comunes:</span>
+            <div class="suggestions-list" id="quick-suggestions-list"></div>
+          </div>
+        </section>
+
+        <!-- Kitchen Basics Disclaimer -->
+        <section class="card-panel basics-disclaimer">
+          <p>
+            💡 <strong>Se asume que tienes básico de cocina:</strong> sal, pimienta, agua, aceite de oliva y utensilios esenciales (sartén, horno, microondas, air fryer, fuegos).
+          </p>
+        </section>
+
+        <!-- Filters Section -->
+        <section class="card-panel" id="filters-section">
+          <h2><span class="panel-icon">⚙️</span> Filtros de Cocina</h2>
+          
+          <!-- Appliances Filters -->
+          <div class="filter-group">
+            <h3>Electrodomésticos / Utensilios</h3>
+            <div class="checkbox-grid" id="appliances-filter-container">
+              <label class="custom-checkbox">
+                <input type="checkbox" value="horno" checked id="filter-horno">
+                <span class="checkmark"></span>
+                Horno 💨
+              </label>
+              <label class="custom-checkbox">
+                <input type="checkbox" value="airfryer" checked id="filter-airfryer">
+                <span class="checkmark"></span>
+                Air Fryer ✨
+              </label>
+              <label class="custom-checkbox">
+                <input type="checkbox" value="microondas" checked id="filter-microondas">
+                <span class="checkmark"></span>
+                Microondas ⚡
+              </label>
+              <label class="custom-checkbox">
+                <input type="checkbox" value="vitroceramica" checked id="filter-vitroceramica">
+                <span class="checkmark"></span>
+                Vitro / Fuego 🍳
+              </label>
+            </div>
+          </div>
+
+          <!-- Involvement Level Filters -->
+          <div class="filter-group">
+            <h3>Nivel de Implicación Activa</h3>
+            <div class="checkbox-grid" id="involvement-filter-container">
+              <label class="custom-checkbox">
+                <input type="checkbox" value="low" checked id="filter-involvement-low">
+                <span class="checkmark"></span>
+                Bajo (Pasivo) 🟢
+              </label>
+              <label class="custom-checkbox">
+                <input type="checkbox" value="medium" checked id="filter-involvement-medium">
+                <span class="checkmark"></span>
+                Medio 🟡
+              </label>
+              <label class="custom-checkbox">
+                <input type="checkbox" value="high" checked id="filter-involvement-high">
+                <span class="checkmark"></span>
+                Alto (Constante) 🔴
+              </label>
+            </div>
+          </div>
+
+          <!-- Max Time Filter -->
+          <div class="filter-group">
+            <div class="slider-header">
+              <h3>Tiempo Máximo</h3>
+              <span id="time-value-display">Cualquiera</span>
+            </div>
+            <input type="range" id="max-time-slider" min="5" max="60" step="5" value="60" aria-label="Tiempo de cocinado máximo">
+            <div class="slider-labels">
+              <span>5 min</span>
+              <span>30 min</span>
+              <span>60+ min</span>
+            </div>
+          </div>
+
+          <!-- Diet Filters -->
+          <div class="filter-group">
+            <h3>Preferencias de Dieta</h3>
+            <div class="checkbox-grid" id="diet-filter-container">
+              <label class="custom-checkbox">
+                <input type="checkbox" value="vegetarian" id="filter-diet-vegetarian">
+                <span class="checkmark"></span>
+                Vegetariano 🥗
+              </label>
+              <label class="custom-checkbox">
+                <input type="checkbox" value="vegan" id="filter-diet-vegan">
+                <span class="checkmark"></span>
+                Vegano 🌱
+              </label>
+              <label class="custom-checkbox">
+                <input type="checkbox" value="gluten-free" id="filter-diet-glutenfree">
+                <span class="checkmark"></span>
+                Sin Gluten 🌾❌
+              </label>
+            </div>
+          </div>
+          
+          <button id="reset-filters-btn" class="btn-secondary">Restablecer filtros</button>
+        </section>
+
+      </aside>
+
+      <!-- Right Panel: Results dashboard -->
+      <section class="results-panel">
+        
+        <!-- Tabs for Matching Level -->
+        <nav class="results-tabs" id="matching-tabs-nav" role="tablist">
+          <button class="tab-btn active" id="tab-ready" role="tab" aria-selected="true" aria-controls="recipes-grid">
+            ¡Listas para cocinar!
+            <span class="tab-badge" id="badge-ready">0</span>
+          </button>
+          <button class="tab-btn" id="tab-missing" role="tab" aria-selected="false" aria-controls="recipes-grid">
+            Te falta poco (1-2)
+            <span class="tab-badge" id="badge-missing">0</span>
+          </button>
+          <button class="tab-btn" id="tab-inspiration" role="tab" aria-selected="false" aria-controls="recipes-grid">
+            Inspiración
+            <span class="tab-badge" id="badge-inspiration">0</span>
+          </button>
+        </nav>
+
+        <!-- Dynamic Results Heading -->
+        <div class="results-header-info">
+          <p id="results-summary-text">Buscando recetas en la base de datos...</p>
+        </div>
+
+        <!-- Recipe Grid -->
+        <div class="recipes-grid" id="recipes-grid" role="region" aria-live="polite"></div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- Recipe Detail Modal -->
+  <div id="recipe-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <button id="close-modal-btn" class="close-btn" aria-label="Cerrar ventana">&times;</button>
+      
+      <div class="modal-body">
+        <div class="modal-header">
+          <span id="modal-appliance-tags" class="appliance-tags-container"></span>
+          <h2 id="modal-title">Título de la receta</h2>
+          <p id="modal-description" class="modal-desc">Descripción detallada.</p>
+        </div>
+
+        <div class="modal-layout-grid">
+          <!-- Left Col -->
+          <div class="modal-left-column">
+            <div class="stats-panel-grid">
+              <div class="stat-mini-card">
+                <span class="stat-icon">🔥</span>
+                <div class="stat-info">
+                  <span class="stat-label">Calorías</span>
+                  <strong id="modal-calories">120 kcal</strong>
+                  <span class="stat-sub">por 100g</span>
+                </div>
+              </div>
+              <div class="stat-mini-card">
+                <span class="stat-icon">⏱️</span>
+                <div class="stat-info">
+                  <span class="stat-label">Tiempo Total</span>
+                  <strong id="modal-total-time">45 min</strong>
+                </div>
+              </div>
+              <div class="stat-mini-card" id="modal-involvement-card">
+                <span class="stat-icon" id="modal-involvement-icon">🟢</span>
+                <div class="stat-info">
+                  <span class="stat-label">Implicación</span>
+                  <strong id="modal-involvement-text">Baja</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Effort Gauge Meter -->
+            <div class="effort-gauge-section">
+              <h4 class="section-sub-title">Distribución de Esfuerzo</h4>
+              <div class="gauge-bar-wrapper">
+                <div class="gauge-bar">
+                  <div id="gauge-active" class="gauge-part active" style="width: 20%"></div>
+                  <div id="gauge-passive" class="gauge-part passive" style="width: 80%"></div>
+                </div>
+                <div class="gauge-legend">
+                  <span class="legend-item"><span class="legend-dot active"></span> Activo: <span id="gauge-active-val">10 min</span></span>
+                  <span class="legend-item"><span class="legend-dot passive"></span> Pasivo: <span id="gauge-passive-val">35 min</span></span>
+                </div>
+              </div>
+              <p id="modal-involvement-detail" class="involvement-desc-text">Detalle...</p>
+            </div>
+
+            <!-- Ingredients -->
+            <div class="modal-ingredients-section">
+              <h4 class="section-sub-title">Ingredientes Necesarios</h4>
+              <ul class="modal-ingredients-list" id="modal-ingredients-list"></ul>
+              <div class="basics-helper-note">
+                <strong>Ingredientes básicos asumidos:</strong> Sal, aceite de oliva y agua.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Col -->
+          <div class="modal-right-column">
+            <h4 class="section-sub-title">Paso a Paso</h4>
+            <ol class="modal-steps-list" id="modal-steps-list"></ol>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <p>&copy; 2026 Recetario Inteligente. Hecho con ❤️ para cocineros creativos.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
